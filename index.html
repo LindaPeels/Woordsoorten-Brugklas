@@ -51,4 +51,73 @@ mixed8=function(){activeChapter=null;app.innerHTML=back()+'<section class="card"
 
 const chapterHome=home;
 home=function(){chapterHome();app.insertAdjacentHTML('beforeend','<section class="card"><h2>Voorbereiden op toetsweek 2</h2><div class="grid"><button onclick="start(shuffle(bank).slice(0,20),true)">📝 <strong>Oefentoets</strong><small>Alle woordsoorten door elkaar</small></button><button onclick="exam()">🎓 <strong>Proefproefwerk</strong><small>65% = 5,5 · cijfer na afloop</small></button></div></section>')};
+
+const levelNames=['','Basis','Gevorderd','Expert'];
+const levelRows=[[["fiets","Ik fiets naar school.","Mijn fiets staat buiten."],["werk","Ik werk vandaag.","Mijn werk is klaar."],["teken","Ik teken een huis.","Het teken is duidelijk."],["loop","Ik loop naar huis.","De loop van de rivier verandert."],["dans","Ik dans graag.","De dans duurt lang."],["spel","Ik speel buiten.","Het spel begint."],["reis","Ik reis morgen.","De reis duurt lang."],["plant","Ik plant een boom.","De plant groeit."],["bel","Ik bel mijn oma.","De bel gaat."],["zaag","Ik zaag hout.","De zaag is scherp."]],[["de","muts","wollen","rode"],["het","boek","papieren","dikke"],["de","tas","leren","zware"],["het","huis","stenen","grote"],["de","beker","plastic","blauwe"],["het","hek","metalen","hoge"],["de","jas","katoenen","warme"],["het","raam","glazen","kleine"],["de","tafel","houten","ronde"],["de","ring","gouden","mooie"],["het","doek","linnen","witte"],["de","sjaal","zijden","lange"]],[["rustig","De rustige leerling leest.","De leerling leest rustig."],["snel","De snelle fietser wint.","De fietser rijdt snel."],["hard","De harde wind waait.","De wind waait hard."],["zacht","De zachte stem klinkt.","Zij praat zacht."],["mooi","Het mooie lied klinkt.","Zij zingt mooi."],["duidelijk","De duidelijke uitleg helpt.","Hij spreekt duidelijk."],["voorzichtig","De voorzichtige wandelaar stopt.","Hij loopt voorzichtig."],["vrolijk","De vrolijke jongen lacht.","Hij lacht vrolijk."],["netjes","Het nette schrift ligt klaar.","Zij schrijft netjes."],["langzaam","De langzame trein vertrekt.","De trein rijdt langzaam."]],[["Ik","kan","lezen","lees"],["Wij","willen","zwemmen","zwemmen"],["Zij","moet","werken","werkt"],["Hij","zal","komen","komt"],["Jullie","kunnen","zingen","zingen"],["Ik","moet","leren","leer"],["Wij","zullen","wandelen","wandelen"],["Hij","wil","slapen","slaapt"],["Zij","kan","tekenen","tekent"],["Jij","moet","schrijven","schrijft"],["Wij","kunnen","dansen","dansen"],["Ik","wil","koken","kook"]],[["haar","Ik zie haar.","Haar jas hangt buiten."],["ons","Hij helpt ons.","Ons huis is groot."],["jullie","Ik hoor jullie.","Jullie boek ligt klaar."],["je","Ik zie je.","Je tas is zwaar."],["zijn","Hij draagt zijn jas.","Zijn jas is blauw."],["mijn","Mijn fiets staat buiten.","Mijn boek is dik."],["hun","Hun hond blaft.","Hun huis is groot."],["uw","Uw jas hangt hier.","Uw boek ligt klaar."]],[["op","De tas ligt op tafel.","Ik ruim mijn kamer op."],["voor","Hij staat voor het bord.","Hij leest het verhaal voor."],["aan","De jas hangt aan de kapstok.","Ik trek mijn jas aan."],["uit","Zij komt uit school.","Zij trekt haar jas uit."],["over","Wij lopen over de brug.","Er blijft eten over."],["door","Wij lopen door het park.","Wij lopen nog even door."],["mee","Hij neemt zijn tas mee.",""],["af","Hij maakt zijn werk af.",""]]];
+bank.splice(0,bank.length,...bank.filter(q=>!/^De (sjaal hangt rustig|bank staat stil|beker staat stevig)/.test(q.s.replace(/[\[\]]/g,''))));
+bank.forEach(q=>q.level=q.kind==='Kennis'||q.kind==='Herkennen'?1:q.kind==='Inzicht'?2:3);
+const oldLength=bank.length;
+function more(p,level,kind,s,a,e,opts){bank.push({id:'level-'+(bank.length-oldLength),p,level,kind,s,a,e,opts})}
+const mark=(s,w)=>s.replace(new RegExp('\\b'+w+'\\b','i'),m=>'['+m+']');
+const pair=(p,l,k,s,a,e,opts)=>more(p,l,k,s,a,e,opts);
+const yn=['Waar','Niet waar'];
+for(const [w,v,n] of levelRows[0]){
+const verb=v.split(' ')[1],noun=n.split(' ')[1];
+pair(0,1,'Herkennen',mark(v,verb),'werkwoord','Het woord geeft een activiteit aan.',['werkwoord','zn']);
+pair(0,1,'Herkennen',mark(n,noun),'zn','Het woord benoemt iets.',['werkwoord','zn']);
+pair(0,2,'Inzicht','In welke zin is '+noun+' een zelfstandig naamwoord?',n,'Het benoemt iets.',[v,n]);
+pair(0,3,'Toepassing','Kies de zin waarin '+verb+' een handeling uitdrukt.',v,'Het woord functioneert als werkwoord.',[v,n]);
+pair(0,2,'Kennis','In de zin '+n+' is '+noun+' een werkwoord.','Niet waar','Het is een zelfstandig naamwoord.',yn);
+}
+for(const [art,n,mat,adj] of levelRows[1]){
+const cap=art[0].toUpperCase()+art.slice(1);
+pair(1,1,'Herkennen',cap+' ['+n+'] ligt klaar.','zn','Het benoemt een ding.',['zn','zn-e','blw','olw']);
+pair(1,1,'Kennis','Welk bepaald lidwoord hoort bij '+n+'?',art,'Je zegt '+art+' '+n+'.',['de','het','een']);
+pair(1,2,'Inzicht','Kies de woordsoorten van: '+cap+' '+n,'blw, zn','Het lidwoord hoort bij het zelfstandig naamwoord.',['blw, zn','olw, zn','zn, blw']);
+pair(1,2,'Toepassing','Vervang het bepaalde lidwoord door een onbepaald lidwoord: '+art+' '+n,'een '+n,'Een is het onbepaalde lidwoord.');
+pair(1,3,'Herkennen','Ik kies niet [één] '+n+', maar twee.','X','Één geeft een aantal aan.',['blw','olw','X']);
+pair(2,1,'Herkennen',cap+' ['+adj+'] '+n+' is nieuw.','bn','Het beschrijft '+n+'.',['bn','st.bn','zn']);
+pair(2,1,'Herkennen',cap+' ['+mat+'] '+n+' is nieuw.','st.bn','Het geeft het materiaal aan.',['bn','st.bn','zn']);
+pair(2,2,'Kennis','Het woord '+mat+' in '+art+' '+mat+' '+n+' geeft materiaal aan.','Waar','Het is een stoffelijk bijvoeglijk naamwoord.',yn);
+pair(2,2,'Inzicht','Welk woord geeft materiaal aan in: '+art+' '+adj+' '+mat+' '+n+'?',mat,'Het materiaal wordt genoemd.',[mat,adj,n]);
+pair(2,3,'Toepassing','Vul het gewone bijvoeglijk naamwoord in: '+art+' … '+mat+' '+n,adj,'Het gewone bn beschrijft een eigenschap.',[adj,n,mat]);
+}
+for(const [w,n,v] of levelRows[2]){
+const a=n.split(' ')[1],b=v.split(' ').at(-1).replace('.','');
+pair(6,1,'Herkennen',mark(v,b),'bw','Het zegt iets over het werkwoord.',['bn','bw']);
+pair(6,2,'Herkennen',mark(n,a),'bn','Het beschrijft het zelfstandig naamwoord.',['bn','bw']);
+pair(6,2,'Inzicht','In welke zin staat een bijwoord?',v,'Het woord vertelt hoe de handeling gebeurt.',[n,v]);
+pair(6,3,'Toepassing','Kies de zin waarin '+b+' iets over een handeling vertelt.',v,'Het is een bijwoord.',[n,v]);
+pair(6,3,'Kennis','In '+v+' beschrijft '+b+' een zelfstandig naamwoord.','Niet waar','Het beschrijft de handeling.',yn);
+}
+for(const [sub,h,v,fin] of levelRows[3]){
+const s=sub+' '+h+' '+v+'.';
+pair(3,1,'Herkennen',mark(s,h),'hww','Het helpt het zelfstandige werkwoord.',['zww','hww']);
+pair(3,1,'Herkennen',mark(s,v),'zww','Dit draagt de hoofdhandeling.',['zww','hww']);
+pair(3,2,'Kennis','In '+s+' is '+v+' het zelfstandige werkwoord.','Waar','Het geeft de hoofdhandeling aan.',yn);
+pair(3,2,'Inzicht','Welk werkwoord blijft over als je het hulpwerkwoord weglaat?',v,'Dit is het zelfstandige werkwoord.',[v,h]);
+pair(3,3,'Toepassing','Herschrijf zonder hulpwerkwoord: '+s,sub+' '+fin+'.','Vervoeg het zelfstandige werkwoord.');
+}
+for(const [w,p,b] of levelRows[4]){
+if(['haar','ons','jullie','je'].includes(w)){
+pair(4,1,'Herkennen',mark(p,w),'pers.vnw','Het verwijst naar een persoon.',['pers.vnw','bez.vnw']);
+pair(4,2,'Inzicht','In welke zin geeft '+w+' bezit aan?',b,'Het hoort bij een zelfstandig naamwoord.',[p,b]);
+pair(4,3,'Toepassing','Kies de zin waarin '+w+' persoonlijk voornaamwoord is.',p,'Het verwijst naar een persoon.',[p,b]);
+}
+pair(4,1,'Herkennen',mark(b,w),'bez.vnw','Het geeft bezit of een relatie aan.',['pers.vnw','bez.vnw']);
+pair(4,2,'Kennis','In '+b+' is '+w+' een bezittelijk voornaamwoord.','Waar','Het hoort bij een zelfstandig naamwoord.',yn);
+}
+for(const [w,p,b] of levelRows[5].slice(0,6)){
+pair(5,1,'Herkennen',mark(p,w),'vz','Het staat bij een woordgroep.',['vz','X']);
+pair(5,2,'Herkennen',mark(b,w),'X','Het hoort bij een scheidbaar werkwoord.',['vz','X']);
+pair(5,2,'Inzicht','In welke zin is '+w+' een voorzetsel?',p,'Het staat bij een woordgroep.',[p,b]);
+pair(5,3,'Toepassing','Kies de zin waarin '+w+' bij het werkwoord hoort.',b,'Het is een deel van het werkwoord.',[p,b]);
+pair(5,3,'Kennis','In '+b+' is '+w+' een voorzetsel.','Niet waar','Het hoort bij het werkwoord.',yn);
+}
+for(const [v,a] of [['vertrouwen','op'],['verlangen','naar'],['twijfelen','aan'],['rekenen','op'],['zorgen','voor'],['praten','over'],['beginnen','met'],['zoeken','naar'],['geloven','in'],['genieten','van'],['vragen','om'],['luisteren','naar']]){
+pair(5,3,'Toepassing','Vul het vaste voorzetsel in: '+v+' …',a,'De vaste combinatie is '+v+' '+a+'.');
+}
+const chapterBeforeLevels=chapter;
+chapterPractice=function(i,kind){activeChapter=i;let pool=bank.filter(q=>q.p===i&&(kind==='Alles'||q.kind===kind));app.innerHTML=back()+'<section class="card"><h2>§'+(i+1)+' · '+(kind==='Alles'?'Gemengd oefenen':esc(kind))+'</h2><p>Kies je niveau. Je kunt altijd wisselen.</p><div class="grid">'+[1,2,3,0].map(l=>{let n=pool.filter(q=>!l||q.level===l).length;return n?'<button onclick="levelStart('+i+',\''+kind+'\','+l+')"><strong>'+(l?'Niveau '+l+' – '+levelNames[l]:'Alle niveaus')+'</strong><small>'+n+' beschikbare vragen</small></button>':''}).join('')+'</div></section>'};
+function levelStart(i,kind,l){let pool=bank.filter(q=>q.p===i&&(kind==='Alles'||q.kind===kind)&&(!l||q.level===l));start(shuffle(pool).slice(0,20))}
 home();</script></html>
